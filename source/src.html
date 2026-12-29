@@ -1,0 +1,846 @@
+<!--{"title":"Machine Learning","out":"MachLearn","a":"#9a4a00","b":"#1f56c4","c":"#0b7a5b"}-->
+
+<h2>Fundamentals</h2>
+<div class="cols">
+
+<article class="bl"><h3>What is machine learning?</h3>
+<p>A program <b>learns</b> if its performance <m>P</m> on a task <m>T</m> improves with experience <m>E</m>.</p>
+<where>
+E :: experience: the data it has seen
+T :: task: what it has to do, for example recognise a digit
+P :: performance measure, for example the share of correct answers
+</where>
+<p>In practice: methods that find <b>patterns</b> in observed data automatically, then use them on <b>new, unseen</b> data (prediction, classification, clustering, decision making).</p></article>
+
+<article class="bl"><h3>Supervised or unsupervised</h3>
+<figure data-fig="superv"></figure>
+<ul><li><b>Supervised</b>: learn the mapping from inputs <m>x</m> to outputs <m>y</m>. The training set gives the right <m>y</m> for each <m>x</m>.</li>
+<li><b>Unsupervised</b>: only inputs <m>x</m>, no answers. Find interesting structure in them.</li></ul></article>
+
+<article class="bl"><h3>Classification or regression</h3>
+<figure data-fig="classreg"></figure>
+<table><tr><th></th><th>Output y</th><th>Example</th></tr>
+<tr><td><b>Classification</b></td><td>a class label, from a finite set</td><td>cat or dog</td></tr>
+<tr><td><b>Regression</b></td><td>a number, any value</td><td>price of a flat</td></tr></table></article>
+</div>
+
+<h2>General methods</h2>
+<div class="cols">
+
+<article class="bl"><h3>Splitting the data to set hyperparameters</h3>
+<p>A <b>hyperparameter</b> is chosen by you, not learned: <m>k</m> in k-NN, the learning rate, the depth of a tree.</p>
+<figure data-fig="split"></figure>
+<ul><li><b>Training</b> set: learn the parameters.</li><li><b>Validation</b> set: compare hyperparameters. With k-fold, average the scores of all folds.</li><li><b>Test</b> set: final score. Use it <b>once</b>, at the very end: tuning on it gives a score that is too optimistic.</li></ul></article>
+
+<article class="bl"><h3>Learning curves: bias or variance?</h3>
+<p>Plot the error <m>J(\theta)</m> against the number of training examples.</p>
+<figure data-fig="learn"></figure>
+<table><tr><th></th><th>High bias</th><th>High variance</th></tr>
+<tr><td><b>Name</b></td><td>underfitting</td><td>overfitting</td></tr>
+<tr><td><b>Model</b></td><td>too simple</td><td>too complex</td></tr>
+<tr><td><b>Errors</b></td><td>both high, close together</td><td>training low, validation high</td></tr>
+<tr><td><b>More data</b></td><td>does not help</td><td>helps</td></tr></table></article>
+
+<article class="bl"><h3>Curse of dimensionality</h3>
+<div class="two"><figure data-fig="curse"></figure>
+<p>With too many features <m>D</m> for the number of examples <m>N</m>, performance drops: the space is almost empty. With 10 cells per axis: 10 cells in 1D, 100 in 2D, 1000 in 3D.</p></div></article>
+
+<article class="bl"><h3>Underfitting and overfitting</h3>
+<figure data-fig="fits"></figure>
+<p>The overfitted curve hits every point but is wrong between them.</p></article>
+
+<article class="bl"><h3>Confusion matrix</h3>
+<figure data-fig="conf"></figure>
+<p>First letter: was the model right (<b>T</b>rue) or wrong (<b>F</b>alse)? Second letter: what the model <b>said</b>.</p></article>
+
+<article class="bl f"><h3>Scores of a classifier</h3>
+<eq>\text{accuracy}=\frac{TP+TN}{TP+TN+FP+FN}</eq>
+<eq>\ca{\text{precision}}=\frac{TP}{TP+FP}\qquad \cb{\text{recall}}=\frac{TP}{TP+FN}</eq>
+<eq>F_1=2\cdot\frac{\ca{\text{precision}}\cdot\cb{\text{recall}}}{\ca{\text{precision}}+\cb{\text{recall}}}</eq>
+<where>
+\ca{\text{precision}} :: when the model says "positive", how often is it right?
+\cb{\text{recall}} :: of all real positives, how many did it find?
+F_1 :: one score for both: high only if both are high
+TP,\,TN :: true positives, true negatives (correct answers)
+FP,\,FN :: false positives (false alarms), false negatives (misses)
+</where>
+<p>With the numbers of the confusion matrix: accuracy 170/200 = 0.85, precision 40/50 = 0.80, recall 40/60 = 0.67, F1 = 0.73.</p></article>
+
+<article class="bl f"><h3>Normalisation</h3>
+<p>Puts all features on a similar scale, so that none dominates.</p>
+<table><tr><th>Method</th><th>Formula</th><th>Use it when</th></tr>
+<tr><td>min-max rescaling</td><td><m>{r=\frac{x-x_{min}}{x_{max}-x_{min}}}</m></td><td>known limits, no outliers; gives 0 to 1</td></tr>
+<tr><td>min-max normalisation</td><td><m>2\,r-1</m></td><td>same, gives −1 to 1</td></tr>
+<tr><td>z-norm</td><td><m>\frac{x-\mu}{\sigma}</m></td><td>roughly Gaussian data, few outliers</td></tr>
+<tr><td>log scaling</td><td><m>\log(x)</m></td><td>long tail, <m>x>0</m></td></tr></table>
+<where>
+x_{min},\,x_{max} :: smallest and largest value of the feature
+\mu,\,\sigma :: "mu", "sigma": mean and standard deviation of the feature
+</where></article>
+
+<article class="bl"><h3>Encoding categories as numbers</h3>
+<figure data-fig="enc"></figure>
+<ul><li><b>One-hot</b>: one column per category, a single 1. For categories <b>without</b> order.</li>
+<li><b>Ordinal</b>: one number per category. Only if the order is real: small &lt; medium &lt; large.</li>
+<li><b>Word embedding</b>: each word becomes a vector; words with close meaning get close vectors.</li></ul></article>
+</div>
+
+<h2>Dimensionality reduction</h2>
+<div class="cols">
+
+<article class="bl"><h3>From many dimensions to few</h3>
+<p>Keep the meaningful properties of the data. Two ways:</p>
+<ul><li><b>Feature selection</b>: keep only the features that matter for the task.</li>
+<li><b>Projection</b>: build a few new features from all the old ones.</li></ul>
+<table><tr><th></th><th>PCA</th><th>t-SNE</th><th>UMAP</th></tr>
+<tr><td><b>Type</b></td><td>linear</td><td>non-linear</td><td>non-linear</td></tr>
+<tr><td><b>Keeps</b></td><td>most variance</td><td>close neighbours</td><td>close neighbours</td></tr>
+<tr><td><b>Setting</b></td><td>number of components</td><td>perplexity, 5 to 50</td><td>number of neighbours</td></tr>
+<tr><td><b>Note</b></td><td>fast</td><td>often after a PCA to about 50 dimensions</td><td>faster than t-SNE, takes high dimensions directly</td></tr></table>
+<p>UMAP: uniform manifold approximation and projection.</p></article>
+
+<article class="bl"><h3>PCA: principal component analysis</h3>
+<div class="two"><figure data-fig="pca"></figure>
+<p>Turns correlated variables into <b>uncorrelated</b> ones. PC1 has the largest variance. Each next one is orthogonal to the previous ones and takes the largest variance that remains.</p></div></article>
+
+<article class="bl f"><h3>PCA step by step</h3>
+<ol><li>Put the data in an <m>N\times D</m> matrix <m>X</m>: <m>N</m> examples (rows), <m>D</m> features (columns).</li>
+<li>Subtract the mean of each column: <m>\tilde X</m>.</li>
+<li>Compute the covariance matrix <m>\Sigma</m>.</li>
+<li>Find its eigenvectors and eigenvalues.</li>
+<li>Keep the <m>M</m> eigenvectors with the largest eigenvalues and project the data on them.</li></ol>
+<eq>\Sigma=\tfrac1N\tilde X^T\tilde X\quad\; \Sigma\,\ca{v_m}=\cb{\lambda_m}\,\ca{v_m}\quad\; Z=\tilde X\,\ca{V_M}</eq>
+<where>
+\Sigma :: "capital sigma", covariance matrix, <m>D\times D</m>
+\ca{v_m} :: eigenvector: direction of component <m>m</m>
+\cb{\lambda_m} :: "lambda", eigenvalue: variance along that direction
+\ca{V_M} :: the <m>M</m> chosen eigenvectors, one per column
+Z :: the data in <m>M</m> dimensions
+</where></article>
+
+<article class="bl f"><h3>t-SNE and its perplexity</h3>
+<p>t-distributed stochastic neighbour embedding: points that are close in high dimension stay close on the map.</p>
+<eq>Perp(P_i)=2^{\,\ca{H}}\qquad \ca{H=-\sum_j p_{j|i}\,\log_2 p_{j|i}}</eq>
+<where>
+P_i :: all the probabilities <m>p_{j|i}</m> of point <m>i</m>
+p_{j|i} :: probability that point <m>i</m> picks point <m>j</m> as neighbour: high if <m>j</m> is near
+\ca{H} :: entropy of these probabilities, in bits
+Perp :: perplexity: about how many close neighbours each point has
+</where>
+<p>Check: 8 neighbours with probability 1/8 each give <m>2^{3}=8</m>.</p></article>
+</div>
+
+<h2>k-NN: k nearest neighbours</h2>
+<div class="cols">
+
+<article class="bl"><h3>Ask the closest examples</h3>
+<figure data-fig="knn" data-min="1" data-max="11" data-step="2" data-val="5" data-name="neighbours" data-out="k = {v}" data-dec="0"></figure>
+<p><b>Classification</b>: majority vote of the <m>k</m> nearest training examples. <b>Regression</b>: average of their values.</p></article>
+
+<article class="bl f"><h3>Distance between two examples</h3>
+<eq>\ca{d_{L1}}=\sum_{j=1}^{D}|x_j-x'_j|\qquad \cb{d_{L2}}=\sqrt{\sum_{j=1}^{D}(x_j-x'_j)^2}</eq>
+<div class="two"><figure data-fig="dist"></figure>
+<div><p><span class="ca"><b>L1</b> (Manhattan)</span>:<br>along the axes, 7</p><p><span class="cb"><b>L2</b> (Euclidean)</span>:<br>straight line, 5</p></div></div>
+<where>
+x,\,x' :: the two examples, for example two images
+x_j :: feature <m>j</m> out of <m>D</m>, for example one pixel
+</where></article>
+
+<article class="bl"><h3>Hyperparameters and cost</h3>
+<table><tr><th>To choose</th><th>Options</th></tr>
+<tr><td><m>k</m></td><td>small: follows the noise; large: too smooth</td></tr>
+<tr><td>Distance</td><td>L1 or L2</td></tr>
+<tr><td>Normalisation</td><td>none, min-max or z-norm</td></tr></table>
+<p>There is no real training, but each prediction is <b>heavy</b>:</p>
+<ul><li><b>Memory</b>: the full training set must be stored.</li><li><b>CPU</b>: the distance to every training example is computed.</li></ul></article>
+</div>
+
+<h2>Bayes</h2>
+<div class="cols">
+
+<article class="bl f"><h3>Bayes' rule for classes</h3>
+<eq>\ua{P(C_k|x)}{posterior}=\frac{\ob{P(x|C_k)}{likelihood}\;\oc{P(C_k)}{prior}}{P(x)}</eq>
+<eq>P(x)=\sum_{k}P(x|C_k)\,P(C_k)</eq>
+<where>
+C_k :: class number <m>k</m>
+x :: the observation (the features)
+\ca{P(C_k|x)} :: probability of the class, once <m>x</m> is seen
+\cb{P(x|C_k)} :: how likely this <m>x</m> is inside class <m>k</m>
+\cc{P(C_k)} :: how frequent the class is before seeing <m>x</m>
+P(x) :: evidence: probability of <m>x</m> over all classes
+</where>
+<p><b>Decision</b>: choose the class with the largest posterior. <m>P(x)</m> is the same for all classes, so it is not needed to choose.</p></article>
+
+<article class="bl ex"><h3>Example: classify x = 4.2</h3>
+<p>Means 3 and 6, <m>\sigma=1</m>, priors 0.7 and 0.3:</p>
+<table><tr><th></th><th>likelihood</th><th>× prior</th><th>posterior</th></tr>
+<tr><td><m>C_1</m></td><td>0.194</td><td>0.136</td><td><b>0.85</b></td></tr>
+<tr><td><m>C_2</m></td><td>0.079</td><td>0.024</td><td>0.15</td></tr></table>
+<p>Evidence: 0.136 + 0.024 = 0.160. Choose <m>C_1</m>.</p></article>
+
+<article class="bl f"><h3>Likelihood: Gaussian and naive Bayes</h3>
+<p><b>One feature</b> (univariate): one Gaussian per class, measured on the training set.</p>
+<eq>P(x|C_k)=\frac{1}{\sqrt{2\pi\cb{\sigma_k}^2}}\exp\!\Big(\!-\frac{(x-\ca{\mu_k})^2}{2\cb{\sigma_k}^2}\Big)</eq>
+<p><b>Several features</b>: "naive" means that inside a class they are taken as <b>independent</b>. So multiply one Gaussian per feature:</p>
+<eq>P(\vec x|C_k)=\cc{\prod_{j=1}^{D}}\frac{1}{\sqrt{2\pi\cb{\sigma_{k,j}}^2}}\exp\!\Big(\!-\frac{(x_j-\ca{\mu_{k,j}})^2}{2\cb{\sigma_{k,j}}^2}\Big)</eq>
+<where>
+\ca{\mu} :: "mu", mean in class <m>k</m> (of feature <m>j</m>)
+\cb{\sigma} :: "sigma", standard deviation in class <m>k</m> (of feature <m>j</m>)
+\cc{\prod} :: product over the <m>D</m> features
+</where></article>
+
+<article class="bl"><h3>Where the decision changes</h3>
+<figure data-fig="bayes" data-min="0.1" data-max="0.9" data-step="0.05" data-val="0.7" data-name="prior of class 1" data-out="P(C₁) = {v}" data-dec="2"></figure>
+<p>Curves: likelihood × prior. A more frequent class gets more space: the decision point moves away from its mean.</p></article>
+
+<article class="bl f"><h3>Gaussian mixture</h3>
+<div class="two"><figure data-fig="gmm"></figure><p>For a class whose shape is not one single bell: add several weighted Gaussians. Works with one or several features.</p></div>
+<eq>P(x|C_k)=\sum_{g=1}^{G}\ca{\omega_{k,g}}\;\cb{\mathcal N(x\,|\,\mu_{k,g},\Sigma_{k,g})}</eq>
+<where>
+G :: number of Gaussians used for the class
+\ca{\omega_{k,g}} :: "omega", weight of Gaussian <m>g</m>; the weights sum to 1
+\cb{\mathcal N} :: Gaussian (normal) density
+\Sigma_{k,g} :: covariance matrix; with one feature just <m>\sigma^2</m>
+</where></article>
+</div>
+
+<h2>Linear regression</h2>
+<div class="cols">
+
+<article class="bl f"><h3>The model</h3>
+<p>Find the best line (or plane) through the data.</p>
+<eq>\hat y=h_\theta(\vec x)=\sum_{j=0}^{D}\ca{\theta_j}\,x_j=\ca{\vec\theta}^{\,T}\vec x</eq>
+<where>
+\hat y :: "y hat", the prediction
+h_\theta :: hypothesis: the model with parameters <m>\theta</m>
+\ca{\theta_j} :: "theta", weight of feature <m>j</m>; <m>\theta_0</m> is the offset
+x_j :: feature <m>j</m> out of <m>D</m>, with <m>x_0=1</m> always
+</where>
+<p>Data not on a line? Add powers as new features, <m>\theta_0+\theta_1x_1+\ca{\theta_2x_1^2}</m>: the same methods work.</p></article>
+
+<article class="bl f"><h3>Cost function (mean squared error)</h3>
+<eq>J(\theta)=\frac1{2N}\sum_{i=1}^{N}\big(\ub{h_\theta(\vec x^{(i)})-y^{(i)}}{error}\big)^2</eq>
+<div class="two"><figure data-fig="reg"></figure>
+<where>
+J(\theta) :: cost: smaller is better
+N :: number of training examples
+{}^{(i)} :: example number <m>i</m> (not a power)
+y^{(i)} :: its true value
+</where></div></article>
+
+<article class="bl f"><h3>Solution in one step (closed form)</h3>
+<eq>\vec\theta=(X^TX)^{-1}X^T\vec y</eq>
+<where>
+X :: all inputs, one example per row, first column full of 1
+\vec y :: all true values, in a column
+</where>
+<p>Exact, but usually too expensive with many features.</p></article>
+
+<article class="bl f"><h3>Gradient descent</h3>
+<p>Go down the cost step by step, along the slope:</p>
+<eq>\theta_j:=\theta_j-\ca{\alpha}\;\ub{\frac1N\sum_{i=1}^{N}\big(h_\theta(\vec x^{(i)})-y^{(i)}\big)\,x_j^{(i)}}{slope of the cost}</eq>
+<where>
+\ca{\alpha} :: "alpha", learning rate: size of the step
+i :: the example (the sum runs over it)
+j :: the parameter to update; do all <m>j</m> at the same time
+:= :: replace the old value by the new one
+</where></article>
+
+<article class="bl f"><h3>When to stop</h3>
+<p>When one more epoch hardly improves the cost:</p>
+<eq>(J_{n-1}-J_n)\,/\,J_n<\varepsilon</eq>
+<where>
+J_n :: cost after epoch <m>n</m> (one pass over all the data)
+\varepsilon :: "epsilon", small limit, for example 0.001
+</where></article>
+
+<article class="bl"><h3>The learning rate matters</h3>
+<figure data-fig="gd" data-min="0.02" data-max="1.04" data-step="0.02" data-val="0.2" data-name="learning rate" data-out="α = {v}" data-dec="2"></figure>
+<ul><li><b>Too small</b>: converges, but takes too long.</li><li><b>Too large</b>: jumps over the minimum and may diverge.</li></ul></article>
+
+<article class="bl"><h3>How many examples per step?</h3>
+<table><tr><th>Version</th><th>Per step</th><th>Behaviour</th></tr>
+<tr><td><b>Classic</b> (batch)</td><td>all <m>N</m></td><td>smooth, but each step is slow</td></tr>
+<tr><td><b>Stochastic</b></td><td>1</td><td>fast, noisy: same update, no sum</td></tr>
+<tr><td><b>Mini-batch</b></td><td><m>b</m></td><td>compromise, <m>b</m> must be tuned</td></tr></table></article>
+
+</div>
+
+<h2>Logistic regression</h2>
+<div class="cols">
+
+<article class="bl f"><h3>From a line to a probability</h3>
+<p>Linear regression, then a sigmoid: a one-neuron network.</p>
+<eq>h_\theta(\vec x)=\ca{g(}\ub{\vec\theta^{\,T}\vec x}{score z}\ca{)}\qquad \ca{g(z)=\frac1{1+e^{-z}}}</eq>
+<figure data-fig="sig"></figure>
+<where>
+h_\theta(\vec x) :: probability of class 1 (positive), from 0 to 1
+\cb{z} :: score: any number. Example: <m>z=2</m> gives <m>h=0.88</m>
+\ca{g} :: sigmoid; its derivative is <m>g'(z)=g(z)\,(1-g(z))</m>
+</where></article>
+
+<article class="bl f"><h3>Cost function, to minimise</h3>
+<eq>J(\theta)=\ca{-}\frac1N\sum_{i=1}^{N}\Big[\cb{y^{(i)}\log h^{(i)}}+\cc{(1-y^{(i)})\log(1-h^{(i)})}\Big]</eq>
+<figure data-fig="logloss"></figure>
+<where>
+h^{(i)} :: short for <m>h_\theta(\vec x^{(i)})</m>, the predicted probability
+y^{(i)} :: true class, 1 or 0: only one of the two terms remains
+\log :: natural logarithm
+</where></article>
+
+<article class="bl f"><h3>Its gradient descent</h3>
+<eq>\theta_j:=\theta_j\ca{-}\alpha\,\frac1N\sum_{i=1}^{N}\big(\cb{h_\theta(\vec x^{(i)})-y^{(i)}}\big)\,x_j^{(i)}</eq>
+<where>
+\alpha :: learning rate
+\cb{h_\theta-y} :: error: prediction minus truth
+x_j^{(i)} :: feature <m>j</m> of example <m>i</m>
+</where>
+<p>Same form as linear regression, other <m>h_\theta</m>.</p></article>
+
+<article class="bl warn"><h3>Do not mix the signs</h3>
+<p>Cost with the minus: <b>minimise</b>, step <m>-\alpha(h-y)x_j</m>. Without the minus it is the log-likelihood: <b>maximise</b> (gradient ascent), step <m>+\alpha(y-h)x_j</m>. Same step in both cases.</p></article>
+
+</div>
+
+<h2>SVM: support vector machine</h2>
+<div class="cols">
+
+<article class="bl"><h3>Widest street between two classes</h3>
+<figure data-fig="svm"></figure>
+<p>Find the hyperplane that separates the two classes with the <b>largest margin</b>. Only the support vectors fix its position.</p>
+<p>Good with many features and few examples.</p></article>
+
+<article class="bl f"><h3>Decision and margin</h3>
+<eq>h_w(\vec x)=\text{sign}(\ua{\vec w^{\,T}\vec x+b}{score})\qquad \text{margin}=\frac{1}{\|\vec w\|}</eq>
+<where>
+\vec w :: weights: vector perpendicular to the hyperplane
+b :: bias: shifts the hyperplane
+\text{sign} :: +1 or −1: the predicted class
+\text{margin} :: distance from the hyperplane to the closest points (whole street: <m>2/\|\vec w\|</m>)
+\|\vec w\| :: length of <m>\vec w</m>: small length = wide margin
+</where></article>
+
+<article class="bl f"><h3>Hinge loss and total cost</h3>
+<eq>\ca{\xi_i}=\max\big(0,\;1-y_i\,(\vec w^{\,T}\vec x_i+b)\big)</eq>
+<figure data-fig="hinge"></figure>
+<eq>J(w)=\uc{\tfrac12\|\vec w\|^2}{wide margin}+\cb{C}\;\ua{\frac1N\sum_{i=1}^{N}\xi_i}{few violations}</eq>
+<where>
+\ca{\xi_i} :: "xi", slack: by how much point <m>i</m> breaks the margin
+y_i :: true class, <b>+1 or −1</b> (with labels 1 and 0, use one hinge per class: <m>y_iH_{C1}+(1-y_i)H_{C0}</m>)
+\cb{C} :: price of a violation. <b>Small</b>: wide margin, more points misclassified. <b>Large</b>: narrow margin, risk of overfitting
+N :: number of training points
+</where></article>
+
+<article class="bl"><h3>More than two classes</h3>
+<ul><li><b>One-vs-all</b>: one SVM per class; the highest output wins.</li>
+<li><b>One-vs-one</b>: one SVM per pair of classes; the class with the most votes wins.</li></ul></article>
+
+<article class="bl"><h3>Kernels: when no line can separate</h3>
+<figure data-fig="lift"></figure>
+<p>In a space with more dimensions, a flat cut can work. The kernel <m>K</m> gives the dot product in that space without going there.</p></article>
+
+<article class="bl f"><h3>Kernel functions</h3>
+<table><tr><th>Kernel</th><th><m>K(\vec x_i,\vec x_j)</m></th></tr>
+<tr><td>Linear</td><td><m>\vec x_i^{\,T}\vec x_j</m></td></tr>
+<tr><td>Polynomial</td><td><m>(\vec x_i^{\,T}\vec x_j+1)^d</m></td></tr>
+<tr><td>RBF (Gaussian)</td><td><m>\exp(-\gamma\,\|\vec x_i-\vec x_j\|^2)</m></td></tr>
+<tr><td>Hyperbolic tangent</td><td><m>\tanh(\kappa\,\vec x_i^{\,T}\vec x_j+\delta)</m></td></tr></table>
+<where>
+d :: degree of the polynomial
+\gamma :: "gamma", positive: large = each point acts only very near
+\kappa,\,\delta :: "kappa", "delta": slope and offset of the tanh
+</where>
+<p>A new point <m>\vec x_t</m> is classified with its kernel values <m>K(\vec x_i,\vec x_t)</m> to the support vectors <m>\vec x_i</m>.</p></article>
+</div>
+
+<h2>k-means</h2>
+<div class="cols">
+
+<article class="bl"><h3>Find groups without labels</h3>
+<figure data-fig="km" data-min="0" data-max="8" data-step="1" data-val="2" data-name="step" data-out="{v}" data-dec="0"></figure>
+<ol><li>Choose <m>K</m> start centroids at random.</li><li><b>Assign</b> each point to its nearest centroid.</li><li><b>Move</b> each centroid to the mean of its points. Repeat 2 and 3 until nothing changes.</li></ol></article>
+
+<article class="bl f"><h3>Distortion: what it minimises</h3>
+<eq>J(c,\mu)=\sum_{n=1}^{N}\ub{d\big(\vec x_n,\ca{\vec\mu_{c_n}}\big)^2}{squared distance}</eq>
+<where>
+\vec x_n :: point number <m>n</m>, out of <m>N</m>
+c_n :: number of the cluster to which <m>\vec x_n</m> belongs
+\ca{\vec\mu_{c_n}} :: "mu", centroid of that cluster
+d :: distance, usually Euclidean (Manhattan is possible)
+</where>
+<ul><li><b>Centroid</b>: centre of a cluster</li><li><b>Codebook</b>: the set of all centroids</li><li><b>Partition</b>: the points assigned to one centroid</li></ul></article>
+
+<article class="bl"><h3>Elbow method: how many clusters?</h3>
+<div class="two"><figure data-fig="elbow"></figure>
+<p>Run k-means for several <m>K</m> and plot the distortion <m>J</m>. Take the <m>K</m> after which it goes down only slowly: here 3.</p></div></article>
+
+<article class="bl warn"><h3>Only a local minimum</h3>
+<p>It always converges, but maybe to a bad solution: run it several times and keep the lowest <m>J</m>.</p></article>
+
+</div>
+
+<h2>Decision trees</h2>
+<div class="cols">
+
+<article class="bl"><h3>A sequence of simple questions</h3>
+<figure data-fig="tree"></figure>
+<p>Binary tree: each node compares <b>one feature</b> with a <b>reference value</b> and cuts the space in two.</p></article>
+
+<article class="bl ex"><h3>Example: gain of the first split</h3>
+<p>10 points (6 A, 4 B), cut at <m>x_1<3</m>:</p>
+<ul><li>Before: 1 − 0.6² − 0.4² = 0.48</li><li>Left (4 A): 0. Right (2 A, 4 B): 0.444</li><li>Split: 0.4 · 0 + 0.6 · 0.444 = 0.267</li><li>Gain: 0.48 − 0.267 = <b>0.213</b></li></ul></article>
+
+<article class="bl f"><h3>Gini impurity: choosing the split</h3>
+<eq>\text{set:}\quad G_{set}=1-\sum_{k=1}^{K}\ca{P(C_k)}^2\qquad \ca{P(C_k)}=\frac{N_k}{N}</eq>
+<figure data-fig="gini"></figure>
+<eq>\text{split:}\quad G_{split}=\frac{N_{left}}{N}\,G_{left}+\frac{N_{right}}{N}\,G_{right}</eq>
+<eq>\text{gain:}\quad \cb{G_{gain}}=G_{set}-G_{split}</eq>
+<where>
+G_{set} :: chance that a random element gets a wrong label, if labels are drawn with the class shares
+\ca{P(C_k)} :: share of class <m>k</m> (out of <m>K</m>): <m>N_k</m> of the <m>N</m> elements
+G_{split} :: average impurity of both sides, weighted by size
+\cb{G_{gain}} :: impurity removed: take the split with the <b>largest</b> gain
+</where></article>
+
+<article class="bl"><h3>Against overfitting</h3>
+<ul><li><b>Early stopping</b>: stop at a certain depth.</li><li><b>Pruning</b>: grow the full tree, then trim it.</li><li>Or combine many trees:</li></ul>
+<figure data-fig="ens"></figure>
+<ul><li><b>Random forest</b>: each tree sees a random part of the data. Majority vote (classes) or average (numbers).</li><li><b>Boosting</b>: each new tree works on the errors of the previous ones.</li><li><b>XGBoost</b>: boosting where each tree follows the gradient of a loss function. The go-to solution.</li></ul></article>
+</div>
+
+<h2>Neural networks</h2>
+<div class="cols">
+
+<article class="bl f"><h3>One neuron</h3>
+<figure data-fig="neuron"></figure>
+<eq>y=\cb{f}\Big(\sum_{i=1}^{n}\ca{w_i}\,x_i+\cc{b}\Big)</eq>
+<where>
+x_i,\,\ca{w_i} :: input number <m>i</m> out of <m>n</m>, and its weight
+\cc{b} :: bias: shifts the threshold
+\cb{f} :: activation function
+y :: output: one single number
+</where></article>
+
+<article class="bl"><h3>Forward propagation</h3>
+<figure data-fig="net"></figure>
+<p>Layer after layer, from input to output. The hidden layers <b>learn their own features</b>; the last layer is a logistic regression on them.</p>
+<eq>a^{(l+1)}=g\big(\Theta^{(l)}a^{(l)}\big)\qquad a^{(1)}=x</eq>
+<where>
+a^{(l)} :: outputs of layer <m>l</m>, with an extra 1 for the bias
+\Theta^{(l)} :: "capital theta", weights from layer <m>l</m> to <m>l+1</m>
+g :: activation function
+</where></article>
+
+<article class="bl"><h3>Activation functions</h3>
+<figure data-fig="act"></figure>
+<table><tr><th>Name</th><th>Formula</th><th>Output</th></tr>
+<tr><td><b>Sigmoid</b></td><td><m>g(z)=\frac1{1+e^{-z}}</m></td><td>0 to 1</td></tr>
+<tr><td><b>tanh</b></td><td><m>g(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}</m></td><td>−1 to 1</td></tr>
+<tr><td><b>ReLU</b></td><td><m>g(z)=\max(0,z)</m></td><td>0 to ∞</td></tr>
+<tr><td><b>Linear</b></td><td><m>g(z)=z</m></td><td>any value</td></tr></table></article>
+
+<article class="bl f"><h3>Cost function of the network</h3>
+<p>Logistic regression cost summed over all outputs, plus a penalty on large weights: <m>J(\Theta)=\ca{J_{data}}+\cb{J_{reg}}</m></p>
+<eq>\ca{J_{data}}=-\frac1N\sum_{i=1}^{N}\sum_{k=1}^{K}\Big[y_k^{(i)}\log h_k^{(i)}</eq>
+<eq>\qquad\qquad+\,(1-y_k^{(i)})\log(1-h_k^{(i)})\Big]</eq>
+<eq>\cb{J_{reg}}=\frac{\lambda}{2N}\sum_{l=1}^{L-1}\sum_{p=1}^{s_l}\sum_{q=1}^{s_{l+1}}\big(\Theta_{qp}^{(l)}\big)^2</eq>
+<where>
+{}^{(i)},\,{}^{(l)} :: example <m>i</m> out of <m>N</m>, layer <m>l</m> out of <m>L</m>
+h_k^{(i)} :: output <m>k</m> of the network, out of <m>K</m>
+y_k^{(i)} :: true value of that output, 0 or 1
+s_l :: number of units in layer <m>l</m>, bias not counted
+\Theta_{qp}^{(l)} :: weight from unit <m>p</m> of layer <m>l</m> to unit <m>q</m> of the next layer
+\lambda :: "lambda", regularisation: large = small weights, less overfitting
+</where></article>
+
+<article class="bl f"><h3>Backpropagation</h3>
+<p>Finds the slope of the cost for <b>every</b> weight: from the error at the output, back layer by layer, with the chain rule.</p>
+<figure data-fig="back"></figure>
+<eq>\frac{\partial J}{\partial w}=\ca{\frac{\partial J}{\partial a}}\cdot\cb{\frac{\partial a}{\partial z}}\cdot\cc{\frac{\partial z}{\partial w}}</eq>
+<where>
+w :: one weight of the network
+z,\,a :: weighted sum and output of the neuron, <m>a=g(z)</m>
+\partial J/\partial w :: how much the cost changes when <m>w</m> changes
+</where></article>
+
+<article class="bl warn"><h3>Backpropagation is not the update</h3>
+<p>Backpropagation only <b>computes</b> the gradient. Gradient descent then <b>uses</b> it to change the weights. With <b>momentum</b>, each step keeps part of the previous one, which helps to pass small local minima.</p></article>
+
+<article class="bl"><h3>Vanishing gradients: why ReLU</h3>
+<div class="two"><figure data-fig="vanish"></figure>
+<p>Backpropagation multiplies one slope per layer. Sigmoid: 0.25 at most, so <m>0.25^{10}\approx10^{-6}</m> after 10 layers and the first layers stop learning. ReLU: slope 1 for <m>z>0</m>.</p></div></article>
+
+</div>
+
+<h2>Convolutional neural networks (CNN)</h2>
+<div class="cols">
+
+<article class="bl"><h3>Convolution: slide a small filter</h3>
+<figure data-fig="conv"></figure>
+<p>Each hidden neuron sees only a <b>small region</b>: multiply cell by cell, then add. This filter reacts to vertical edges. In a CNN, the filter values are <b>learned</b>.</p></article>
+
+<article class="bl"><h3>Several filters, several scales</h3>
+<ul><li>Each filter looks for a different feature: 30 kernels give 30 output images (<b>feature maps</b>).</li>
+<li>Small kernels see details, large ones bigger shapes.</li>
+<li>Layers in a row: edges, then shapes, then objects.</li>
+<li><b>Zero padding</b>: a border of zeros keeps the output as large as the input (1 pixel for a 3 × 3 filter).</li></ul></article>
+
+<article class="bl"><h3>Max-pooling: keep the strongest</h3>
+<figure data-fig="pool"></figure>
+<p>Keeps the largest value of each block: smaller image, less to compute, and the main information stays.</p></article>
+
+<article class="bl"><h3>The complete network</h3>
+<figure data-fig="cnn"></figure>
+<p>Convolution and pooling alternate, then a fully connected layer.</p></article>
+
+<article class="bl f"><h3>Softmax: scores to probabilities</h3>
+<div class="two"><eq>f(x_i)=\frac{\ca{e^{x_i}}}{\cb{\sum_{j=1}^{K}e^{x_j}}}</eq>
+<figure data-fig="soft"></figure></div>
+<where>
+x_i :: score of class <m>i</m> in the output layer
+K :: number of classes
+f(x_i) :: probability of class <m>i</m>; all of them sum to 1
+</where></article>
+
+<article class="bl"><h3>Dropout</h3>
+<div class="two"><figure data-fig="drop"></figure>
+<p>During <b>training</b>, some neurons are switched off at random at each step. The others cannot rely on them: less overfitting. For prediction, all neurons work.</p></div></article>
+
+</div>
+
+<h2>Recurrent neural networks (RNN)</h2>
+<div class="cols">
+
+<article class="bl"><h3>A network with memory</h3>
+<figure data-fig="rnn"></figure>
+<p>For sequences: the previous hidden state (or output) is fed back at the next step, with the <b>same</b> weights each time.</p></article>
+
+<article class="bl f"><h3>Equations of one step</h3>
+<eq>\ca{s_t}=\tanh(Ux_t+\ca{W s_{t-1}})\qquad\hat y_t=\text{softmax}(V\ca{s_t})</eq>
+<where>
+x_t :: input at time step <m>t</m>
+\ca{s_t},\,\ca{s_{t-1}} :: hidden state (memory) now and one step before
+\hat y_t :: predicted probabilities at step <m>t</m>
+U,\,W,\,V :: weights: input, state to state, output
+</where></article>
+
+<article class="bl f"><h3>Training: backpropagation through time</h3>
+<p>The whole sequence is one training example. Add the errors of all steps:</p>
+<eq>E=\sum_t E_t=-\sum_t y_t\cdot\log\hat y_t\qquad\frac{\partial E}{\partial W}=\sum_t\frac{\partial E_t}{\partial W}</eq>
+<where>
+E_t :: error at step <m>t</m> (cross-entropy)
+y_t :: correct output: 1 for the right class, 0 elsewhere
+</where></article>
+
+<article class="bl warn"><h3>An RNN forgets the distant past</h3>
+<p>The further back in time, the longer the chain of multiplied derivatives. Gradients from distant steps shrink <b>towards zero</b>, so long-range links are not learned.</p>
+<p>Solution: LSTM cells (long short-term memory), whose memory line passes almost unchanged from step to step.</p></article>
+
+<article class="bl f"><h3>LSTM cell: memory with three gates</h3>
+<figure data-fig="lstm"></figure>
+<eq>c_t=\ca{f_t}\odot c_{t-1}+\cb{i_t}\odot\tilde c_t\qquad h_t=\cc{o_t}\odot\tanh(c_t)</eq>
+<where>
+\ca{f_t},\,\cb{i_t},\,\cc{o_t} :: forget, input, output gate: 0 closed, 1 open
+c_t :: memory cell; <m>\tilde c_t</m> ("c tilde") is the new content
+h_t :: hidden state, output of the cell
+\sigma,\,\odot :: sigmoid ("sigma"); multiply element by element
+</where>
+<p>Each box has its own weights, e.g. <m>f_t=\sigma(W_f[h_{t-1},x_t]+b_f)</m>. All signals are <b>vectors</b>.</p></article>
+</div>
+
+<h2>Reinforcement learning</h2>
+<div class="cols">
+
+<article class="bl"><h3>Learn by trying</h3>
+<figure data-fig="rl"></figure>
+<p>Learn which actions bring the most reward in the long run.</p></article>
+
+<article class="bl"><h3>Markov decision process (MDP)</h3>
+<table><tr><td><b>States</b> <m>s</m>, <b>actions</b> <m>a</m></td><td>situations, possible moves</td></tr>
+<tr><td><b>Transition function</b></td><td>probability of the next state</td></tr>
+<tr><td><b>Reward function</b> <m>r</m></td><td>what a move earns</td></tr></table>
+<p><b>Policy</b>: the rule that gives the action for each state. Goal: the policy with the largest expected return.</p></article>
+
+<article class="bl f"><h3>Return and value functions</h3>
+<eq>G_t=r_{t+1}+\ca{\gamma}\,r_{t+2}+\ca{\gamma^2}\,r_{t+3}+\dots</eq>
+<eq>V(s)=\mathbb E[G_t\,|\,s]\qquad Q(s,a)=\mathbb E[G_t\,|\,s,a]</eq>
+<where>
+G_t :: return: discounted sum of the rewards after time <m>t</m>
+r_{t+1} :: reward of the action done at time <m>t</m>
+\ca{\gamma} :: "gamma", discount factor, 0 (short-sighted) to 1
+V(s) :: value: expected return from state <m>s</m>
+Q(s,a) :: expected return after action <m>a</m> in state <m>s</m>
+\mathbb E :: expected value (average)
+</where></article>
+
+<article class="bl"><h3>Three ways to learn the values</h3>
+<table><tr><td><b>Dynamic programming</b></td><td>compute them (known MDP)</td></tr>
+<tr><td><b>Monte Carlo</b></td><td>play full episodes, average the returns</td></tr>
+<tr><td><b>Temporal difference</b></td><td>correct the estimate at every step</td></tr></table></article>
+
+<article class="bl"><h3>Two families of methods</h3>
+<ul><li><b>Value-based</b> (SARSA: state, action, reward, state, action): learn a value function, then derive the policy.</li><li><b>Policy-based</b>: learn the policy directly, without a value function.</li></ul></article>
+
+<article class="bl f"><h3>Explore or exploit?</h3>
+<p><b>Exploit</b> the best known action, or <b>explore</b> an uncertain one that may be better? Mix both:</p>
+<ul><li><b>ε-greedy</b> ("epsilon"): random action with probability <m>\varepsilon</m>, otherwise the best one.</li>
+<li><b>Boltzmann</b>: better actions are chosen more often.</li></ul>
+<div class="two"><eq>P(a|s)=\frac{e^{Q(s,a)/\ca{\tau}}}{\sum_{b}e^{Q(s,b)/\ca{\tau}}}</eq>
+<figure data-fig="boltz" data-min="0.2" data-max="10" data-step="0.2" data-val="1" data-name="" data-out="τ = {v}" data-dec="1"></figure></div>
+<where>
+P(a|s) :: probability of action <m>a</m> in state <m>s</m>; <m>b</m> runs over all actions
+\ca{\tau} :: "tau", temperature (1 here): small = best action, large = random
+</where></article>
+</div>
+
+<script>
+const SOFT = '#55554f', LINK = '#a9a9a3';
+const O = (x, y, r, c, fill = '#fff', w = 2.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}" stroke-width="${w}"/>`;
+const R = (x, y, w, h, c, fill = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fill}" stroke="${c}" stroke-width="2"/>`;
+const X_ = (x, y, r, c) => L([[x - r, y - r], [x + r, y + r]], c) + L([[x - r, y + r], [x + r, y - r]], c);
+const link = (p, q) => `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${LINK}" stroke-width="1.4"/>`;
+const vtext = (x, y, s) => `<g transform="rotate(-90 ${x} ${y})">${T(x, y, s, 'm', SOFT)}</g>`;
+const G = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (Math.sqrt(2 * Math.PI) * s);
+const S = z => 1 / (1 + Math.exp(-z));
+// least squares polynomial of degree n
+const polyfit = (p, n) => {
+  const m = n + 1, a = Array.from({ length: m }, (_, i) => Array.from({ length: m + 1 }, (_, j) => p.reduce((s, [x, y]) => s + (j < m ? x ** (i + j) : y * x ** i), 0)));
+  for (let i = 0; i < m; i++) {
+    let k = i; for (let r = i; r < m; r++) if (Math.abs(a[r][i]) > Math.abs(a[k][i])) k = r;
+    [a[i], a[k]] = [a[k], a[i]];
+    for (let r = 0; r < m; r++) if (r !== i) { const f = a[r][i] / a[i][i]; for (let c = i; c <= m; c++) a[r][c] -= f * a[i][c]; }
+  }
+  const c = a.map((r, i) => r[m] / r[i]); return x => c.reduce((s, q, i) => s + q * x ** i, 0);
+};
+
+FIG.superv = () => {
+  const h = gauss(11), g = () => Math.max(-1.7, Math.min(1.7, h())), c = (cx, cy, col, n = 8) => Array.from({ length: n }, () => D(cx + g() * 13, cy + g() * 7, 5, col)).join('');
+  const ring = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="37" ry="23" fill="none" stroke="${C}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+  return svg(120, 'Labelled points with a border, and unlabelled points grouped in clusters',
+    R(5, 21, 165, 96, '#c9c9c4') + R(190, 21, 165, 96, '#c9c9c4') + T(87, 14, 'labels known') + T(272, 14, 'no labels')
+    + c(48, 50, A) + c(124, 88, B) + L([[36, 110], [140, 28]], INK, 'thin dash') + c(235, 49, GREY) + c(312, 88, GREY) + ring(235, 49) + ring(312, 88));
+};
+FIG.classreg = () => {
+  const g = gauss(5), pts = seq(0, 9, 9, i => [205 + i * 15, 88 - i * 6 + g() * 5]);
+  return svg(116, 'Classification separates two classes, regression follows a trend',
+    axis('M12 10V98H160M196 10V98H350') + [[38, 42], [54, 56], [40, 74], [68, 38], [26, 56], [62, 82]].map(p => D(...p, 5, A)).join('') + [[112, 42], [130, 56], [106, 70], [142, 80], [120, 86], [146, 40]].map(p => D(...p, 5, B)).join('')
+    + L([[88, 14], [84, 94]], INK, 'thin dash') + T(48, 24, 'cat', 'm', A) + T(128, 24, 'dog', 'm', B) + T(86, 113, 'which side?')
+    + pts.map(p => D(...p, 4.5, GREY)).join('') + L([[202, 90], [345, 32]], A) + T(273, 113, 'which value?') + T(202, 22, 'y', '', SOFT) + T(346, 92, 'x', 'e', SOFT));
+};
+FIG.split = () => {
+  let s = T(0, 13, '1. train and test', '') + box(0, 18, 270, 19, 'training', A) + box(274, 18, 86, 19, 'test', C)
+    + T(0, 53, '2. train, validation and test', '') + box(0, 58, 200, 19, 'training', A) + box(204, 58, 66, 19, 'valid.', B) + box(274, 58, 86, 19, 'test', C)
+    + T(0, 93, '3. k-fold: each fold is once the validation set', '');
+  for (let r = 0; r < 4; r++) for (let f = 0; f < 4; f++) s += rect(f * 68, 98 + r * 15, 64, 12, f === r ? B : A, f === r ? 1 : .45);
+  return svg(156, 'Three ways to split the data', s + box(274, 98, 86, 57, 'test', C));
+};
+FIG.learn = () => {
+  const p = (x0, tr, va, ti) => { const X = m => x0 + m * 150, Y = e => 100 - e * 78; return axis(`M${x0} 20V100H${x0 + 155}`) + L(seq(.03, 1, 50, m => [X(m), Y(va(m))]), B) + L(seq(.03, 1, 50, m => [X(m), Y(tr(m))]), A) + T(x0 + 80, 13, ti); };
+  return svg(118, 'Error against the number of examples for high bias and high variance',
+    p(10, m => .66 - .5 * Math.exp(-m * 7), m => .74 + .3 * Math.exp(-m * 7), 'high bias')
+    + p(200, m => .16 - .13 * Math.exp(-m * 3), m => .58 + .42 * Math.exp(-m * 2.6), 'high variance')
+    + T(90, 33, 'validation', 'm', B) + T(100, 68, 'training', 'm', A) + T(268, 33, 'validation', '', B) + T(258, 82, 'training', 'm', A) + arrow(332, 56, 332, 85, SOFT, 'thin', true) + T(324, 74, 'gap', 'e', SOFT)
+    + T(88, 115, 'examples →', 'm', SOFT) + T(278, 115, 'examples →', 'm', SOFT));
+};
+FIG.curse = () => {
+  const f = u => Math.pow(u, .55) * Math.exp(-u * 1.25), X = u => 10 + u * 53, Y = v => 88 - v * 150, m = .44;
+  return svg(106, 'Performance rises then falls when features are added', axis('M10 6V88H168') + L(seq(0, 2.9, 90, u => [X(u), Y(f(u))]), A) + D(X(m), Y(f(m)), 6, B) + T(X(m) + 10, Y(f(m)) - 4, 'best number', '', B) + T(16, 13, 'performance', '', SOFT) + T(89, 103, 'features D →', 'm', SOFT), 170);
+};
+FIG.fits = () => {
+  const pts = [[-1, .62], [-.72, .2], [-.4, .02], [-.05, -.32], [.3, -.05], [.62, .05], [1, .72]];
+  const p = (x0, n, t, col) => { const f = polyfit(pts, n), X = x => x0 + 55 + x * 46, Y = y => 74 - y * 52; return R(x0, 18, 110, 86, '#c9c9c4') + L(seq(-1.04, 1.04, 90, x => [X(x), Math.min(101, Math.max(21, Y(f(x))))]), col) + pts.map(([x, y]) => D(X(x), Y(y), 4.5, INK)).join('') + T(x0 + 55, 13, t); };
+  return svg(106, 'Too simple, good and too complex model on the same points', p(1, 1, 'underfitting', A) + p(125, 2, 'good', C) + p(249, 6, 'overfitting', B));
+};
+FIG.conf = () => svg(136, 'Confusion matrix with true and false positives and negatives',
+  T(222, 12, 'the model says', 'm', SOFT) + T(158, 29, 'positive') + T(286, 29, 'negative') + T(86, 53, 'really', 'e', SOFT) + T(86, 69, 'positive', 'e') + T(86, 104, 'really', 'e', SOFT) + T(86, 120, 'negative', 'e')
+  + box(96, 35, 124, 47, 'TP = 40\nfound', C) + box(224, 35, 124, 47, 'FN = 20\nmissed', B) + box(96, 86, 124, 47, 'FP = 10\nfalse alarm', A) + box(224, 86, 124, 47, 'TN = 130\nrightly rejected', C));
+FIG.enc = () => {
+  const cell = (x, y, t, on) => R(x, y, 24, 20, on ? A : '#c9c9c4', on ? A : '#fff') + T(x + 12, y + 15, t, 'm', on ? '#fff' : INK);
+  return svg(122, 'One-hot vectors, ordinal numbers and word vectors', T(62, 14, 'one-hot') + ['cat', 'dog', 'car'].map((w, r) => T(34, 41 + r * 28, w, 'e') + [0, 1, 2].map(c => cell(42 + c * 25, 26 + r * 28, c === r ? '1' : '0', c === r)).join('')).join('')
+    + T(188, 14, 'ordinal') + ['small', 'medium', 'large'].map((w, r) => T(192, 41 + r * 28, w, 'e') + R(200, 26 + r * 28, 24, 20, B, B) + T(212, 41 + r * 28, r + 1, 'm', '#fff')).join('')
+    + T(302, 14, 'embedding') + axis('M250 24V114H354') + arrow(250, 114, 274, 50, C, '') + arrow(250, 114, 296, 58, C, '') + arrow(250, 114, 338, 96, C, '') + T(272, 42, 'cat') + T(312, 54, 'dog') + T(338, 86, 'car'));
+};
+FIG.pca = () => {
+  const g = gauss(21), th = .6, c = Math.cos(th), s = Math.sin(th), ox = 84, oy = 66;
+  const p = Array.from({ length: 45 }, () => { const a = g() * 29, b = g() * 8; return D(ox + a * c + b * s, oy - a * s + b * c, 3.5, GREY); }).join('');
+  return svg(122, 'Cloud of points with its two principal directions', axis('M8 4V118H168') + p + arrow(ox, oy, ox + 72 * c, oy - 72 * s, A, '') + arrow(ox, oy, ox - 38 * s, oy - 38 * c, B, '') + T(ox + 72 * c + 4, oy - 72 * s - 6, 'PC1', 'm', A) + T(ox - 38 * s - 4, oy - 38 * c - 6, 'PC2', 'm', B) + T(164, 113, 'x₁', 'e', SOFT) + T(14, 14, 'x₂', '', SOFT), 170);
+};
+const KP = [[168, 70, 1], [192, 98, 1], [205, 66, 0], [150, 102, 0], [186, 48, 0], [222, 100, 0], [146, 58, 0], [120, 88, 1], [228, 44, 0], [170, 134, 1], [252, 84, 0], [92, 58, 1], [104, 120, 1], [270, 118, 0], [60, 92, 1], [290, 60, 0], [130, 24, 1], [312, 98, 0], [40, 50, 1], [72, 134, 1], [262, 26, 0], [326, 34, 0]];
+FIG.knn = k => {
+  const q = [180, 66], K = KP.map(p => [p[0], p[1] - 16, p[2]]), d = K.map(p => ({ p, r: Math.hypot(p[0] - q[0], p[1] - q[1]) })).sort((a, b) => a.r - b.r), n = d.slice(0, k), r = (d[k - 1].r + d[k].r) / 2, a = n.filter(e => !e.p[2]).length, w = a > k - a;
+  return svg(146, 'A new point and its k nearest neighbours', `<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="${w ? A : B}" opacity=".13"/><circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/>`
+    + n.map(e => L([q, e.p], GREY, 'thin')).join('') + K.map(p => D(p[0], p[1], 6.5, p[2] ? B : A)).join('') + D(q[0], q[1], 9, INK) + T(q[0], q[1] + 5, '?', 'm', '#fff')
+    + T(180, 142, `k = ${k}:  ${a} brown, ${k - a} blue  →  ${w ? 'brown' : 'blue'}`, 'm', w ? A : B));
+};
+FIG.dist = () => {
+  const x = 28, y = 80, u = 24, x2 = x + 4 * u, y2 = y - 3 * u;
+  return svg(102, 'L1 goes along the axes, L2 goes straight', L([[x, y], [x2, y], [x2, y2]], A) + L([[x, y], [x2, y2]], B) + D(x, y, 6, INK) + D(x2, y2, 6, INK) + T(x - 10, y + 5, 'x', 'e') + T(x2 + 10, y2 + 6, 'x′', '') + T(x + 2 * u, y + 16, '4', 'm', A) + T(x2 + 9, y - 30, '3', '', A) + T(x + 2 * u - 8, y - 1.5 * u - 6, '5', 'e', B), 170);
+};
+FIG.bayes = p => {
+  const X = x => 15 + x * 36, Y = v => 116 - v * 270, a = x => p * G(x, 3, 1), b = x => (1 - p) * G(x, 6, 1), xs = 4.5 + Math.log(p / (1 - p)) / 3;
+  const ca = seq(0, 9.2, 120, x => [X(x), Y(a(x))]), cb = seq(0, 9.2, 120, x => [X(x), Y(b(x))]);
+  return svg(148, 'Two weighted Gaussians and the decision point', axis('M10 116H352') + P([...ca, [X(9.2), 116], [X(0), 116]], A) + P([...cb, [X(9.2), 116], [X(0), 116]], B) + L(ca, A) + L(cb, B) + L([[X(xs), 20], [X(xs), 116]], INK, 'thin dash')
+    + T(X(xs) - 8, 13, '← choose C₁', 'e', A) + T(X(xs) + 8, 13, 'choose C₂ →', '', B) + T(X(3), 131, 'μ₁ = 3', 'm', A) + T(X(6), 131, 'μ₂ = 6', 'm', B) + T(X(xs), 146, 'decision at x = ' + nf(xs)));
+};
+FIG.gmm = () => {
+  const X = x => 5 + x * 16, Y = v => 88 - v * 235, a = x => .6 * G(x, 3, .8), b = x => .4 * G(x, 6.4, 1.1), s = f => seq(0, 10, 120, x => [X(x), Y(f(x))]);
+  return svg(92, 'Sum of two weighted Gaussians', axis('M2 88H168') + L(s(x => a(x) + b(x)), INK) + L(s(a), A, 'thin') + L(s(b), B, 'thin') + T(78, 26, 'sum', '') + T(X(3), 66, 'N₁', 'm', A) + T(X(6.4), 76, 'N₂', 'm', B), 170);
+};
+const RP = [[1, 2.1], [1.8, 2.3], [2.6, 3.9], [3.5, 3.4], [4.4, 5.1], [5.3, 4.9], [6.2, 6.6], [7, 6.3]];
+FIG.reg = () => {
+  const f = polyfit(RP, 1), X = x => 10 + x * 20, Y = y => 96 - y * 12.5;
+  return svg(100, 'Line through points with the vertical errors', axis('M10 4V96H168') + RP.map(([x, y]) => L([[X(x), Y(y)], [X(x), Y(f(x))]], B)).join('') + L([[X(.2), Y(f(.2))], [X(7.8), Y(f(7.8))]], A) + RP.map(([x, y]) => D(X(x), Y(y), 4.5, INK)).join('') + T(X(7), 48, 'h(x)', 'm', A) + T(X(2.6) - 2, Y(3.9) - 10, 'error', 'm', B) + T(16, 14, 'y', '', SOFT) + T(166, 92, 'x', 'e', SOFT), 170);
+};
+FIG.gd = al => {
+  const X = t => 180 + t * 48, Y = t => 96 - t * t * 9, p = [-2.6]; for (let i = 0; i < 12; i++) p.push(p[i] * (1 - 2 * al));
+  const q = p.filter(t => Math.abs(t) < 3.05).map(t => [X(t), Y(t)]), end = Math.abs(p[12]);
+  const msg = al > 1 ? 'diverges: every step is worse' : al === 1 ? 'jumps from side to side forever' : end > .3 ? (al > .5 ? 'jumps from side to side, slow' : 'too slow: still far after 12 steps') : 'converges to the minimum';
+  let s = axis('M20 96H345') + L(seq(-3.05, 3.05, 80, t => [X(t), Y(t)]), GREY, 'thin');
+  q.slice(1).forEach((b, i) => s += L([q[i], b], A, 'thin')); q.forEach((b, i) => s += D(...b, i ? 5 : 7, i ? A : B));
+  return svg(130, 'Steps of gradient descent on a parabola', s + T(X(-2.6) + 14, Y(-2.6) + 2, 'start', '', B) + T(290, 46, 'J(θ)', 'e', SOFT) + T(342, 111, 'θ', 'e', SOFT) + T(180, 125, msg));
+};
+
+FIG.sig = () => {
+  const X = z => 180 + z * 25, Y = g => 90 - g * 72;
+  return svg(108, 'Sigmoid curve from 0 to 1', axis('M15 90H345M180 8V90') + L([[15, 18], [345, 18]], GREY, 'thin dash') + L([[X(0), Y(.5)], [15, Y(.5)]], GREY, 'thin dash') + L(seq(-6.5, 6.5, 100, z => [X(z), Y(S(z))]), A) + D(X(0), Y(.5), 5.5, INK) + T(174, 14, '1', 'e') + T(192, 62, '0.5', '') + T(80, 46, 'predict 0', 'm', SOFT) + T(290, 46, 'predict 1', 'm', SOFT) + T(180, 105, '0') + T(342, 105, 'z', 'e', B));
+};
+FIG.logloss = () => {
+  const X = h => 40 + h * 280, Y = v => 94 - v * 22;
+  return svg(114, 'Cost against the predicted probability for both true classes', axis('M40 6V94H335') + L(seq(.021, 1, 120, h => [X(h), Y(-Math.log(h))]), B) + L(seq(0, .979, 120, h => [X(h), Y(-Math.log(1 - h))]), C) + T(66, 18, 'truth y = 1', '', B) + T(296, 18, 'truth y = 0', 'e', C) + T(180, 40, 'sure but wrong:', 'm', SOFT) + T(180, 55, 'very high cost', 'm', SOFT) + T(40, 110, '0') + T(180, 110, 'predicted h', 'm', SOFT) + T(320, 110, '1') + vtext(28, 50, 'cost'));
+};
+FIG.svm = () => {
+  const c = [176, 78], th = -.62, n = [Math.cos(th), Math.sin(th)], t = [-n[1], n[0]], M = 30, q = (a, b)  => [c[0] + a * M * n[0] + b * t[0], c[1] + a * M * n[1] + b * t[1]], ln = (a, k, col) => L([q(a, -74), q(a, 74)], col, k);
+  const pa = [[-1, 34], [-1.9, -30], [-2.2, 44], [-2.9, 4], [-3.3, -42], [-1.7, 60], [-2, 12]], pb = [[1, -34], [1, 48], [1.9, 0], [2.4, -26], [2.9, 32], [2, 58], [3.5, -8]];
+  let s = P([q(-1, -74), q(1, -74), q(1, 74), q(-1, 74)], C) + ln(-1, 'thin dash', SOFT) + ln(1, 'thin dash', SOFT) + ln(0, '', INK);
+  s += pa.map(p => D(...q(...p), 6, A)).join('') + pb.map(p => D(...q(...p), 6, B)).join('') + [[-1, 34], [1, -34], [1, 48]].map(p => O(...q(...p), 10.5, INK, 'none')).join('');
+  s += arrow(...q(0, 6), ...q(1, 6), C, 'thin', true) + arrow(...q(0, 6), ...q(-1, 6), C, 'thin', true);
+  return svg(164, 'Two classes, the separating line, the margin and the support vectors', s + T(4, 14, 'separating line', '') + L([[101, 11], [130, 18]], INK, 'thin') + T(356, 160, 'circled: support vectors', 'e') + T(4, 160, 'green: margin', '', C));
+};
+FIG.hinge = () => {
+  const X = s => 160 + s * 58, Y = v => 98 - v * 23;
+  return svg(131, 'Hinge loss is zero beyond the margin', P([[X(0), 6], [X(1), 6], [X(1), 98], [X(0), 98]], C) + axis('M15 98H350') + L([[X(0), 6], [X(0), 98]], GREY, 'thin dash') + L([[X(1), 6], [X(1), 98]], GREY, 'thin dash') + L([[X(-2.4), Y(3.4)], [X(1), Y(0)], [X(3.1), Y(0)]], A)
+    + T(X(0), 113, '0') + T(X(1), 113, '1') + T(348, 113, 'y · score', 'e', SOFT) + T(70, 88, 'wrong side: ξ > 1') + T(189, 20, 'in the') + T(189, 35, 'margin') + T(288, 68, 'correct, outside') + T(288, 84, 'the margin: ξ = 0') + T(X(0), 128, 'separating line', 'm', SOFT) + T(X(1) + 14, 128, 'margin edge', '', SOFT));
+};
+FIG.lift = () => {
+  const p = [-3, -2.5, -2, -.9, -.3, .3, .9, 2, 2.5, 3], col = x => Math.abs(x) < 1.5 ? B : A, X1 = x => 80 + x * 23, X2 = x => 275 + x * 23, Y = x => 102 - x * x * 8.7;
+  return svg(124, 'Points on a line become separable after adding x squared', T(80, 13, 'before: x only') + axis('M4 68H156') + p.map(x => D(X1(x), 68, 6, col(x))).join('') + T(80, 94, 'no single cut works', 'm', SOFT) + arrow(162, 56, 192, 56)
+    + T(275, 13, 'after: add x²') + axis('M198 102H352M275 20V102') + L(seq(-3.05, 3.05, 60, x => [X2(x), Y(x)]), GREY, 'thin') + L([[200, Y(1.48)], [350, Y(1.48)]], C) + p.map(x => D(X2(x), Y(x), 6, col(x))).join('') + T(275, 120, 'a straight cut works', 'm', C) + T(350, 98, 'x', 'e', SOFT) + T(281, 32, 'x²', '', SOFT));
+};
+// k-means on 30 fixed points
+const KM = (() => { const g = gauss(17); return [[80, 40], [265, 38], [180, 100]].flatMap(c => Array.from({ length: 10 }, () => [c[0] + g() * 19, c[1] + g() * 10])); })();
+const d2 = (p, c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2, near = (p, c) => c.reduce((b, q, i) => d2(p, q) < d2(p, c[b]) ? i : b, 0);
+const mean = (c, l) => c.map((q, k) => { const m = KM.filter((_, i) => l[i] === k); return m.length ? [m.reduce((s, p) => s + p[0], 0) / m.length, m.reduce((s, p) => s + p[1], 0) / m.length] : q; });
+const cost = (c, l) => KM.reduce((s, p, i) => s + d2(p, c[l[i]]), 0);
+FIG.km = st => {
+  let c = [[72, 79], [239, 111], [154, 43]], l = null, old = null;
+  for (let i = 1; i <= st; i++) if (i % 2) { l = KM.map(p => near(p, c)); old = null; } else { old = c; c = mean(c, l); }
+  const col = [A, B, C], done = st > 1 && KM.every((p, i) => near(p, c) === l[i]) && mean(c, l).every((q, k) => d2(q, c[k]) < 1e-6);
+  const msg = !st ? 'start: 3 centroids' : (done ? 'finished, nothing changes' : st % 2 ? 'assign the points' : 'move the centroids') + `, J = ${nf(cost(c, l) / 100, 0)}`;
+  return svg(144, 'Points, clusters and centroids', KM.map((p, i) => D(...p, 5, l ? col[l[i]] : GREY)).join('') + (old ? old.map((o, k) => { const q = c[k], n = Math.sqrt(d2(o, q)); return n > 26 ? arrow(...o, q[0] + (o[0] - q[0]) * 13 / n, q[1] + (o[1] - q[1]) * 13 / n, INK) + O(...o, 4, col[k]) : ''; }).join('') : '') + c.map((q, k) => O(...q, 11, col[k]) + X_(...q, 4.5, col[k])).join('') + T(180, 139, `step ${st}: ${msg}`));
+};
+FIG.elbow = () => {
+  const J = [1, 2, 3, 4, 5, 6, 7].map(K => { const r = rng(K * 31 + 5); let best = Infinity; for (let t = 0; t < 60; t++) { let c = Array.from({ length: K }, () => KM[Math.floor(r() * 30)]), l; for (let i = 0; i < 15; i++) { l = KM.map(p => near(p, c)); c = mean(c, l); } best = Math.min(best, cost(c, l)); } return best; });
+  const X = k => 2 + k * 22, Y = j => 94 - 84 * j / J[0], q = J.map((j, i) => [X(i + 1), Y(j)]);
+  return svg(127, 'Distortion against the number of clusters', axis('M12 6V94H168') + L(q, A) + q.map((p, i) => D(...p, i === 2 ? 7 : 4, i === 2 ? B : A)).join('') + T(X(3) + 2, Y(J[2]) - 14, 'elbow', '', B) + [1, 2, 3, 4, 5, 6, 7].map(k => T(X(k), 109, k)).join('') + T(90, 121, 'clusters K', 'm', SOFT) + T(36, 16, 'distortion J', '', SOFT), 170);
+};
+const TA = [[.7, 1], [1.4, 3.2], [2.2, 1.7], [2.4, 4.2], [4, 4], [5.2, 3.1]], TB = [[3.7, .8], [4.5, 1.5], [5.4, .7], [5.6, 1.6]];
+FIG.tree = () => {
+  const X = x => 222 + x * 21, Y = y => 150 - y * 24;
+  return svg(182, 'Small decision tree and the matching areas of the plane', box(52, 8, 84, 30, 'x₁ < 3 ?', INK) + arrow(76, 38, 40, 74) + arrow(112, 38, 138, 74) + T(48, 56, 'yes', 'e', SOFT) + T(134, 56, 'no', '', SOFT)
+    + box(8, 76, 62, 28, 'class A', A) + box(98, 76, 88, 30, 'x₂ < 2.4 ?', INK) + arrow(124, 106, 98, 142) + arrow(156, 106, 176, 142) + T(103, 124, 'yes', 'e', SOFT) + T(174, 124, 'no', '', SOFT) + box(62, 144, 62, 28, 'class B', B) + box(142, 144, 62, 28, 'class A', A)
+    + P([[X(0), Y(5.4)], [X(3), Y(5.4)], [X(3), Y(0)], [X(0), Y(0)]], A) + P([[X(3), Y(5.4)], [X(6.2), Y(5.4)], [X(6.2), Y(2.4)], [X(3), Y(2.4)]], A) + P([[X(3), Y(2.4)], [X(6.2), Y(2.4)], [X(6.2), Y(0)], [X(3), Y(0)]], B)
+    + L([[X(3), Y(5.4)], [X(3), Y(0)]], INK) + L([[X(3), Y(2.4)], [X(6.2), Y(2.4)]], INK) + TA.map(p => D(X(p[0]), Y(p[1]), 5, A)).join('') + TB.map(p => D(X(p[0]), Y(p[1]), 5, B)).join('')
+    + T(X(3), 166, '3') + T(X(3) - 5, Y(2.4) + 4, '2.4', 'e') + T(X(6.2), 166, 'x₁', 'e', SOFT) + T(X(0) + 5, 34, 'x₂', '', SOFT));
+};
+FIG.gini = () => {
+  const bag = (x, n, g) => R(x, 4, 100, 50, '#c9c9c4') + Array.from({ length: 10 }, (_, i) => D(x + 18 + (i % 5) * 16, 19 + Math.floor(i / 5) * 19, 6, i < n ? A : B)).join('') + T(x + 50, 71, g);
+  return svg(76, 'Pure and mixed sets with their impurity', bag(4, 10, 'G = 0') + bag(130, 8, 'G = 0.32') + bag(256, 5, 'G = 0.5'));
+};
+FIG.ens = () => {
+  const tr = (x, y, c) => P([[x, y - 14], [x - 13, y + 8], [x + 13, y + 8]], c, '') + L([[x, y + 8], [x, y + 13]], c);
+  let s = T(86, 13, 'random forest: parallel') + box(4, 52, 40, 30, 'data', INK);
+  [35, 67, 99].forEach(y => s += arrow(44, 67, 72, y) + tr(88, y, A) + arrow(104, y, 130, 67 + (y - 67) * .2));
+  s += box(130, 52, 40, 30, 'vote', A) + T(276, 13, 'boosting: in series') + box(190, 52, 40, 30, 'data', INK);
+  [252, 294, 336].forEach((x, i) => s += arrow(i ? x - 28 : 230, 67, x - 11, 67) + tr(x, 67, B));
+  return svg(118, 'Trees in parallel for a forest, in series for boosting', s + T(274, 104, 'errors go to the next tree', 'm', B));
+};
+FIG.neuron = () => {
+  const y = [18, 50, 82]; let s = '';
+  y.forEach((v, i) => s += T(16, v + 5, 'x' + '₁₂₃'[i]) + arrow(28, v, 117, 50 + (v - 50) * .3, A) + T(68, [18, 44, 93][i], 'w' + '₁₂₃'[i], 'm', A));
+  return svg(110, 'Weighted sum, bias and activation function', s + O(138, 50, 21, INK) + T(138, 55, 'Σ') + arrow(138, 94, 138, 72, C) + T(138, 107, 'b', 'm', C) + arrow(159, 50, 218, 50) + T(188, 43, 'sum') + box(218, 30, 60, 40, 'f', B) + arrow(278, 50, 330, 50) + T(342, 55, 'y'));
+};
+const layers = (xs, ns, cy, gap) => xs.map((x, i) => Array.from({ length: ns[i] }, (_, k) => [x, cy + (k - (ns[i] - 1) / 2) * gap]));
+FIG.net = () => {
+  const l = layers([50, 180, 310], [3, 4, 2], 74, 28); let s = '';
+  l.slice(1).forEach((m, i) => l[i].forEach(p => m.forEach(q => s += link(p, q))));
+  [A, C, B].forEach((c, i) => l[i].forEach(p => s += D(...p, 11, c)));
+  return svg(142, 'Network with three inputs, four hidden units and two outputs', T(50, 14, 'input, l = 1', 'm', A) + T(180, 14, 'hidden, l = 2', 'm', C) + T(310, 14, 'output, l = 3', 'm', B) + s + T(108, 36, 'Θ⁽¹⁾') + T(254, 40, 'Θ⁽²⁾') + T(180, 139, 'forward →', 'm', SOFT));
+};
+FIG.act = () => {
+  const p = (x0, f, t, col, k) => { const X = z => x0 + 40 + z * 9.5, Y = v => 62 - v * k; return axis(`M${x0} 62H${x0 + 80}M${x0 + 40} 22V104`) + L(seq(-4, 4, 80, z => [X(z), Y(f(z))]).filter(q => q[1] > 20 && q[1] < 106), col) + T(x0 + 40, 14, t); };
+  return svg(108, 'Shapes of the four activation functions', p(2, S, 'sigmoid', A, 34) + p(94, Math.tanh, 'tanh', B, 34) + p(186, z => Math.max(0, z), 'ReLU', C, 9.5) + p(278, z => z, 'linear', SOFT, 9.5));
+};
+FIG.back = () => {
+  let s = ''; [[10, 'w'], [105, 'z'], [200, 'a'], [295, 'J']].forEach(([x, t]) => s += box(x, 26, 50, 34, t, INK));
+  [60, 155, 250].forEach(x => s += arrow(x, 34, x + 45, 34, SOFT));
+  [[60, C, '∂z/∂w'], [155, B, '∂a/∂z'], [250, A, '∂J/∂a']].forEach(([x, c, t]) => s += arrow(x + 45, 52, x, 52, c, '') + T(x + 22, 79, t, 'm', c));
+  return svg(104, 'Forward from weight to cost, then backward with derivatives', T(180, 14, 'forward: compute the values →', 'm', SOFT) + s + T(180, 99, '← backward: multiply the slopes', 'm', SOFT));
+};
+FIG.conv = () => {
+  const cell = (x, y, w, t, bg, fg = INK) => `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="${bg}" stroke="#8a8a86" stroke-width="1"/>` + T(x + w / 2, y + w / 2 + 5, t, 'm', fg);
+  const I = [1, 1, 1, 0, 0], K = [1, 0, -1], mix = 'color-mix(in srgb,var(--a) 25%,#fff)'; let s = '';
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) s += cell(4 + c * 25, 24 + r * 25, 25, I[c], r < 3 && c > 0 && c < 4 ? mix : '#fff');
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const v = [0, 1, 2].reduce((q, k) => q + 3 * I[c + k] * K[k], 0), on = !r && c === 1; s += cell(160 + c * 25, 49 + r * 25, 25, ['1', '0', '−1'][c], 'color-mix(in srgb,var(--b) 18%,#fff)') + cell(270 + c * 27, 46 + r * 27, 27, v, on ? C : '#fff', on ? '#fff' : INK); }
+  s += '<rect x="29" y="24" width="75" height="75" fill="none" stroke="var(--a)" stroke-width="4"/>';
+  return svg(174, 'A 5 by 5 image, a 3 by 3 filter and the 3 by 3 result', T(66, 15, 'image') + T(197, 40, 'filter', 'm', B) + T(310, 38, 'output', 'm', C) + s + T(144, 92, '×') + T(252, 92, '=') + T(180, 168, 'framed region: 3 rows × (1·1 + 1·0 + 0·(−1)) = 3'));
+};
+FIG.pool = () => {
+  const v = [[1, 3, 2, 0], [5, 2, 1, 4], [0, 1, 7, 2], [2, 0, 3, 6]], col = [[A, B], [C, SOFT]]; let s = '';
+  for (let R0 = 0; R0 < 2; R0++) for (let C0 = 0; C0 < 2; C0++) {
+    const k = col[R0][C0], idx = [0, 1].flatMap(i => [0, 1].map(j => [R0 * 2 + i, C0 * 2 + j])), m = Math.max(...idx.map(([r, c]) => v[r][c]));
+    idx.forEach(([r, c]) => { const on = v[r][c] === m; s += `<rect x="${40 + c * 29}" y="${6 + r * 29}" width="29" height="29" fill="${k}" opacity="${on ? 1 : .22}" stroke="#fff" stroke-width="2"/>` + T(54.5 + c * 29, 25.5 + r * 29, v[r][c], 'm', on ? '#fff' : INK); });
+    s += `<rect x="${248 + C0 * 36}" y="${28 + R0 * 36}" width="36" height="36" fill="${k}" stroke="#fff" stroke-width="2"/>` + T(266 + C0 * 36, 51 + R0 * 36, m, 'm', '#fff');
+  }
+  return svg(126, 'Each 2 by 2 block is replaced by its largest value', s + arrow(168, 64, 238, 64) + T(202, 54, '2 × 2'));
+};
+FIG.vanish = () => {
+  const X = z => 85 + z * 13, Y = v => 88 - v * 66;
+  return svg(107, 'Derivative of the sigmoid and of ReLU', axis('M4 88H168') + L([[X(-6), Y(0)], [X(0), Y(0)]], C) + L([[X(0), Y(1)], [X(6), Y(1)]], C) + L([[X(0), Y(0)], [X(0), Y(1)]], C, 'thin dash') + L(seq(-6, 6, 90, z => [X(z), Y(S(z) * (1 - S(z)))]), A) + T(125, 15, 'ReLU: 1', 'm', C) + T(78, 48, 'sigmoid:', 'e', A) + T(78, 63, '≤ 0.25', 'e', A) + T(85, 102, '0') + T(164, 102, 'z', 'e', SOFT), 170);
+};
+FIG.soft = () => { const v = [2, 1, 0], e = v.map(Math.exp), t = e.reduce((a, b) => a + b); return svg(94, 'Scores 2, 1 and 0 become probabilities', v.map((q, i) => { const p = e[i] / t, x = 12 + i * 54; return rect(x, 76 - p * 86, 38, p * 86, [A, B, C][i]) + T(x + 19, 71 - p * 86, nf(p)) + T(x + 19, 91, 'x = ' + q, 'm', SOFT); }).join('') + axis('M4 76H168'), 170); };
+FIG.drop = () => {
+  const l = layers([16, 84, 152], [3, 4, 2], 54, 27), off = ['01', '10', '12'], is = (i, k) => off.includes('' + i + k); let s = '';
+  l.slice(1).forEach((m, i) => l[i].forEach((p, a) => m.forEach((q, b) => { if (!is(i, a) && !is(i + 1, b)) s += link(p, q); })));
+  l.forEach((m, i) => m.forEach((p, k) => s += is(i, k) ? O(...p, 11, GREY) + X_(p[0], p[1], 5, B) : D(...p, 12, A)));
+  return svg(108, 'Network where some neurons are switched off', s, 170);
+};
+FIG.cnn = () => {
+  const st = (x, n, w, c) => Array.from({ length: n }, (_, i) => `<rect x="${x + i * 6}" y="${54 - w / 2 + (i - (n - 1) / 2) * 5}" width="${w}" height="${w}" fill="color-mix(in srgb,${c} ${30 + i * 9}%,#fff)" stroke="${c}" stroke-width="1.6"/>`).join('');
+  let s = R(2, 32, 44, 44, INK) + `<path d="M12 68L24 41L36 68M17 58H31" fill="none" stroke="${INK}" stroke-width="3.5"/>`;
+  s += arrow(49, 54, 71, 54) + st(75, 4, 36, A) + arrow(132, 54, 153, 54) + st(157, 4, 20, B) + arrow(198, 54, 220, 54);
+  const f = [14, 34, 54, 74, 94].map(y => [232, y]), o = [26, 54, 82].map(y => [298, y]);
+  f.forEach(p => o.forEach(q => s += link(p, q)));
+  s += f.map(p => D(...p, 7, C)).join('') + o.map(p => D(...p, 8, INK)).join('') + ['0.94', '0.05', '0.01'].map((t, i) => T(311, 31 + i * 28, t, '')).join('');
+  s += axis('M72 22V17H198V22') + T(135, 12, 'repeated', 'm', SOFT);
+  const two = (x, a, b, c = INK) => T(x, 118, a, 'm', c) + T(x, 133, b, 'm', c);
+  return svg(137, 'Image, convolution and pooling, fully connected layer and softmax output', s + two(24, 'image', '') + two(100, 'convolution', '+ ReLU', A) + two(176, 'max-', 'pooling', B) + two(238, 'fully', 'connected', C) + two(322, 'softmax', ''));
+};
+FIG.rnn = () => {
+  const w = [182, 254, 326], sx = ['t−1', 't', 't+1'], y = 82;
+  let s = O(40, y, 17, A) + T(40, y + 5, 's') + T(40, 155, 'x') + T(40, 16, 'ŷ') + arrow(40, 141, 40, y + 18) + arrow(40, y - 17, 40, 23) + `<path d="M55 ${y - 9}C98 ${y - 32} 98 ${y + 32} 64 ${y + 12}" class="ln thin" stroke="${A}"/>` + P([[55, y + 7], [67, y + 7], [62, y + 17]], A, 'hd') + T(97, y + 4, 'W', 'm', A) + T(30, 126, 'U', 'e') + T(30, 50, 'V', 'e') + T(119, y + 5, '=', 'm');
+  w.forEach((x, i) => s += O(x, y, 18, A) + T(x, y + 4, sub('s', sx[i])) + T(x, 155, sub('x', sx[i])) + T(x, 16, sub('ŷ', sx[i])) + arrow(x, 141, x, y + 19) + arrow(x, y - 18, x, 25) + arrow(i ? x - 54 : x - 46, y, x - 18, y, A) + T(x - 36, y - 9, 'W', 'm', A) + T(x + 8, 126, 'U', '') + T(x + 8, 50, 'V', ''));
+  return svg(163, 'Recurrent network with its loop, then unrolled over three time steps', s);
+};
+FIG.lstm = () => {
+  const op = (x, y, t) => O(x, y, 11, INK) + T(x, y + 5, t), y = 122, bus = 182;
+  let s = T(2, 44, sub('c', 't−1'), '') + L([[36, 40], [324, 40]], INK) + arrow(324, 40, 340, 40, INK, '') + T(343, 44, sub('c', 't'), '') + T(12, 201, sub('h', 't−1') + ', ' + sub('x', 't'), '') + L([[12, bus], [254, bus]], INK, 'thin');
+  [[75, 'forget\nσ', A], [138, 'input\nσ', B], [196, 'new\ntanh', SOFT], [254, 'output\nσ', C]].forEach(([x, t, c]) => s += arrow(x, bus, x, y + 40) + box(x - 26, y, 52, 40, t, c));
+  s += arrow(75, y, 75, 52, A) + T(82, 100, sub('f', 't'), '', A) + op(75, 40, '×');
+  s += L([[138, y], [138, 84]], B, 'thin') + arrow(138, 84, 156, 84, B) + L([[196, y], [196, 84]], SOFT, 'thin') + arrow(196, 84, 178, 84, SOFT) + op(167, 84, '×') + arrow(167, 73, 167, 52) + op(167, 40, '+') + T(131, 104, sub('i', 't'), 'e', B) + T(203, 104, sub('c̃', 't'), '', SOFT);
+  s += D(306, 40, 4, INK) + arrow(306, 40, 306, 62) + box(282, 62, 48, 20, 'tanh', SOFT) + arrow(306, 82, 306, 97) + op(306, 108, '×') + L([[254, y], [254, 108]], C, 'thin') + arrow(254, 108, 295, 108, C) + T(247, 104, sub('o', 't'), 'e', C) + arrow(306, 119, 306, 184) + T(306, 200, sub('h', 't')) + T(314, 156, 'output', '', SOFT);
+  s += T(75, 16, 'keep', 'm', A) + T(167, 16, 'add', 'm', B) + T(306, 16, 'show', 'm', C);
+  return svg(208, 'LSTM cell with memory line, forget gate, input gate, new content and output gate', s);
+};
+FIG.rl = () => svg(114, 'The agent sends an action, the environment returns a state and a reward', box(120, 4, 120, 34, 'agent', A) + box(120, 76, 120, 34, 'environment', B) + L([[240, 21], [312, 21], [312, 93]], A) + arrow(312, 93, 242, 93, A, '') + T(304, 62, 'action a', 'e', A) + L([[120, 93], [48, 93], [48, 21]], B) + arrow(48, 21, 118, 21, B, '') + T(58, 54, 'new state s,', '', B) + T(58, 70, 'reward r', '', B));
+FIG.boltz = t => { const q = [1, 2, 3], e = q.map(x => Math.exp((x - 3) / t)), n = e.reduce((a, b) => a + b); return svg(80, 'Probability of three actions with values 1, 2 and 3', q.map((v, i) => { const p = e[i] / n, x = 12 + i * 54, h = Math.max(1, p * 43); return rect(x, 62 - h, 38, h, [C, B, A][i]) + T(x + 19, 57 - h, nf(p)) + T(x + 19, 77, 'Q = ' + v, 'm', SOFT); }).join('') + axis('M4 62H168'), 170); };
+</script>
